@@ -15,6 +15,8 @@ import { moonOutline, settingsOutline, sunnyOutline } from 'ionicons/icons';
 import { ToastController, AlertController, ModalController } from '@ionic/angular';
 import { DetalleModalComponent } from '../components/detalle-modal/detalle-modal.component';
 import { TaskItemComponent } from '../components/task-item/task-item.component';
+import { ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { AnimationController, Animation } from '@ionic/angular';
 
 @Component({
   selector: 'app-home',
@@ -47,7 +49,8 @@ export class HomePage implements OnInit {
   constructor(
     private toastController: ToastController,
     private alertController: AlertController,
-    private modalController: ModalController) {
+    private modalController: ModalController,
+    private animationCtrl: AnimationController) {
     addIcons({ moonOutline, settingsOutline, sunnyOutline });
   }
 
@@ -65,10 +68,10 @@ export class HomePage implements OnInit {
   async mostrarToast() {
     const toast = await this.toastController.create({
       message: '¡Hola! Esto es una notificación Toast.',
-      duration: 2000, 
-      position: 'bottom', 
-      color: 'success',   
-      buttons: ['OK']     
+      duration: 2000,
+      position: 'bottom',
+      color: 'success',
+      buttons: ['OK']
     });
     await toast.present();
   }
@@ -124,6 +127,21 @@ export class HomePage implements OnInit {
     if (role === 'confirm') {
       console.log('Modal cerrado. Datos recibidos:', data);
     }
+  }
+
+  @ViewChild('profileCard', { read: ElementRef }) profileCard!: ElementRef;
+  private animacion!: Animation;
+
+  ngAfterViewInit() {
+    this.animacion = this.animationCtrl
+      .create()
+      .addElement(this.profileCard.nativeElement) // El elemento a animar
+      .duration(800) // Duración de 800ms
+      .fromTo('transform', 'translateX(-100px)', 'translateX(0px)') // Mover de -100px a 0px en el eje X
+      .fromTo('opacity', '0', '1'); // Cambiar opacidad de 0 a 1 (fundido)
+
+    // 6. Ejecutamos la animación
+    this.animacion.play();
   }
 
 }

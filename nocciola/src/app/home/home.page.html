@@ -17,7 +17,7 @@
   <main class="home-container">
     <h1>Nuestros helados</h1>
 
-    <ion-grid *ngIf="cargando()" class="helados-grid">
+    <ion-grid *ngIf="cargando()" class="helados-grid" #profileCard>
       <ion-row>
         <ion-col *ngFor="let placeholder of [1, 2, 3]" size="12" size-md="6" size-xl="4">
           <article class="helado-card">
@@ -35,7 +35,7 @@
       </ion-row>
     </ion-grid>
 
-    <ion-grid *ngIf="!cargando()" class="helados-grid">
+    <ion-grid *ngIf="!cargando()" class="helados-grid" #profileCard>
       <ion-row>
         <ion-col *ngFor="let helado of heladosCargados()" size="12" size-md="6" size-xl="4">
           <article class="helado-card">
