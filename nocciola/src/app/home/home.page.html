@@ -17,15 +17,29 @@
   <main class="home-container">
     <h1>Nuestros helados</h1>
 
-    <ion-grid class="helados-grid">
+    <ion-grid *ngIf="cargando()" class="helados-grid">
       <ion-row>
-        <ion-col *ngFor="let helado of listaDeHelados" size="12" size-md="6" size-xl="4">
+        <ion-col *ngFor="let placeholder of [1, 2, 3]" size="12" size-md="6" size-xl="4">
           <article class="helado-card">
-            <img
-              src="https://chefeel.com/chefgeneralfiles/2022/05/hela-1-880x762.jpg"
-              [alt]="helado.titulo"
-              class="imagen-helado"
-            />
+            <ion-skeleton-text animated class="imagen-helado"></ion-skeleton-text>
+            <div class="helado-card-content">
+              <ion-skeleton-text animated style="width: 70%; height: 1.4rem;"></ion-skeleton-text>
+              <ion-skeleton-text animated style="width: 40%; height: 1rem;"></ion-skeleton-text>
+              <div class="helado-card-actions">
+                <ion-skeleton-text animated style="width: 100%; height: 2.4rem;"></ion-skeleton-text>
+                <ion-skeleton-text animated style="width: 100%; height: 2.4rem;"></ion-skeleton-text>
+              </div>
+            </div>
+          </article>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <ion-grid *ngIf="!cargando()" class="helados-grid">
+      <ion-row>
+        <ion-col *ngFor="let helado of heladosCargados()" size="12" size-md="6" size-xl="4">
+          <article class="helado-card">
+            <img src="assets/helado.svg" [alt]="helado.titulo" class="imagen-helado" />
             <div class="helado-card-content">
               <h2>{{ helado.titulo }}</h2>
               <p [class.disponible]="helado.disponible" [class.no-disponible]="!helado.disponible">
@@ -42,19 +56,14 @@
     </ion-grid>
 
     <section class="nuevo-helado">
-      <h2>Añadir un helado</h2>
-      <ion-item>
-        <ion-input
-          label="Nombre del helado"
-          label-placement="floating"
-          placeholder="Ej. Helado de vainilla"
-          [(ngModel)]="nuevoHelado.titulo"
-        ></ion-input>
-      </ion-item>
-      <ion-button expand="block" (click)="agregarHelado()" class="ion-margin-top">
-        Añadir helado
+      <ion-button expand="block" routerLink="/formularios" class="ion-margin-top">
+        Añadir un nuevo helado
       </ion-button>
     </section>
+    <ion-button expand="block" (click)="mostrarToast()">Toast</ion-button>
+    <ion-button expand="block" (click)="mostrarAlertaSimple()" color="secondary">Alerta Info</ion-button>
+    <ion-button expand="block" (click)="mostrarAlertaConfirmacion()" color="danger">Alerta Confirmar</ion-button>
+    <ion-button expand="block" (click)="abrirModal()" color="warning">Abrir Modal</ion-button>
   </main>
 </ion-content>
 

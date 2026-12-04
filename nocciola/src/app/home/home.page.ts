@@ -1,70 +1,59 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import type { Helado } from '../models/helado.model';
+import { HeladosService } from '../services/helados.service';
 
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonGrid,
-  IonRow, IonCol, IonButton, IonItem, IonFooter,
-  IonButtons, IonIcon, IonInput
+  IonRow, IonCol, IonButton, IonFooter, IonButtons,
+  IonIcon, IonList, IonItem, IonLabel, IonCheckbox,
+  IonSkeletonText
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { moonOutline, settingsOutline, sunnyOutline } from 'ionicons/icons';
+import { ToastController, AlertController, ModalController } from '@ionic/angular';
+import { DetalleModalComponent } from '../components/detalle-modal/detalle-modal.component';
+import { TaskItemComponent } from '../components/task-item/task-item.component';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   standalone: true,
-  imports: [FormsModule, IonInput, IonItem,
-    CommonModule,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonGrid,
-    IonRow,
-    IonCol,
-    IonButton,
-    IonFooter,
-    RouterLink,
-    IonButtons,
-    IonIcon],
+  imports: [
+    CommonModule, IonHeader, IonToolbar, IonTitle, IonContent,
+    IonGrid, IonRow, IonCol, IonButton, IonFooter, RouterLink,
+    IonButtons, IonIcon, IonList, IonItem, IonLabel, IonCheckbox,
+    IonSkeletonText, TaskItemComponent
+  ],
 })
-export class HomePage {
-  listaDeHelados: Helado[] = [
-    { id: 1, titulo: 'Helado de Snikker', disponible: true, alergenos: ['Lacteos', 'Frutos secos', 'Chocolate'], tipo: 'leche', cantidad: 2, precio: 15.50 },
-    { id: 2, titulo: 'Helado de Happy hippo', disponible: false, alergenos: ['lacteos', 'frutos secos', 'Chocolate'], tipo: 'leche', cantidad: 4, precio: 15.50 },
-    { id: 3, titulo: 'Sorbete de mandarina', disponible: false, alergenos: ['ninguno'], tipo: 'agua', cantidad: 2, precio: 15.50 },
-    { id: 4, titulo: 'Helado de pistacho', disponible: true, alergenos: ['Lácteos', 'Frutos secos'], tipo: 'leche', cantidad: 3, precio: 16.50 },
-    { id: 5, titulo: 'Helado de chocolate blanco', disponible: true, alergenos: ['Lácteos', 'Soja'], tipo: 'leche', cantidad: 5, precio: 15.50 },
-    { id: 6, titulo: 'Sorbete de limón', disponible: true, alergenos: [], tipo: 'agua', cantidad: 4, precio: 12.50 },
-  ];
+export class HomePage implements OnInit {
+  private heladosService = inject(HeladosService);
+  readonly heladosCargados = signal<Helado[]>([]);
+  readonly cargando = signal(true);
 
-  public nuevoHelado: Helado = {
-    id: 0, // Daremos un ID real al añadirla
-    titulo: "", // Enlazaremos esto al input
-    disponible: false, // Valor por defecto
-    alergenos: [],
-    tipo: "",
-    cantidad: 0,
-    precio: 0
-  };
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.heladosCargados.set(this.heladosService.listaDeHelados);
+      this.cargando.set(false);
+    }, 2000);
+  }
 
-  constructor() {
+  get listaDeHelados(): Helado[] {
+    return this.heladosService.listaDeHelados;
+  }
+
+  constructor(
+    private toastController: ToastController,
+    private alertController: AlertController,
+    private modalController: ModalController) {
     addIcons({ moonOutline, settingsOutline, sunnyOutline });
   }
 
   get modoOscuro(): boolean {
-    if (document.body.classList.contains('dark')) {
-      return true;
-    }
-
-    if (document.body.classList.contains('light')) {
-      return false;
-    }
-
+    if (document.body.classList.contains('dark')) return true;
+    if (document.body.classList.contains('light')) return false;
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
 
@@ -73,26 +62,68 @@ export class HomePage {
     document.body.classList.toggle('dark', activarOscuro);
     document.body.classList.toggle('light', !activarOscuro);
   }
-  agregarHelado(): void {
-    if (this.nuevoHelado.titulo.trim().length === 0) {
-      return;
-    }
-
-    const heladoParaAnadir: Helado = {
-      ...this.nuevoHelado,
-      id: Date.now()
-    };
-
-    this.listaDeHelados.unshift(heladoParaAnadir);
-
-    this.nuevoHelado = {
-      id: 0,
-      titulo: "",
-      disponible: false,
-      alergenos: [],
-      tipo: "",
-      cantidad: 0,
-      precio: 0
-    };
+  async mostrarToast() {
+    const toast = await this.toastController.create({
+      message: '¡Hola! Esto es una notificación Toast.',
+      duration: 2000, 
+      position: 'bottom', 
+      color: 'success',   
+      buttons: ['OK']     
+    });
+    await toast.present();
   }
+
+  // Alerta informativa simple
+  async mostrarAlertaSimple() {
+    const alert = await this.alertController.create({
+      header: 'Información',
+      subHeader: 'Mensaje importante',
+      message: 'Esto es una alerta que requiere atención.',
+      buttons: ['Entendido']
+    });
+    await alert.present();
+  }
+
+  // Alerta de confirmación con lógica
+  async mostrarAlertaConfirmacion() {
+    const alert = await this.alertController.create({
+      header: '¿Estás seguro?',
+      message: 'Esta acción no se puede deshacer.',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel', // Cierra la alerta sin más
+          handler: () => { console.log('Cancelado'); }
+        },
+        {
+          text: 'Eliminar',
+          role: 'confirm',
+          handler: () => {
+            console.log('Confirmado: Elemento eliminado');
+            // Aquí llamaríamos a la lógica de borrado
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+  async abrirModal() {
+    const modal = await this.modalController.create({
+      component: DetalleModalComponent,
+      // Pasamos datos al modal
+      componentProps: {
+        mensaje: 'Este mensaje viene de la Home'
+      }
+    });
+
+    await modal.present();
+
+    // Esperamos a que se cierre para leer la respuesta
+    const { data, role } = await modal.onDidDismiss();
+
+    if (role === 'confirm') {
+      console.log('Modal cerrado. Datos recibidos:', data);
+    }
+  }
+
 }

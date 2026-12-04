@@ -14,4 +14,8 @@ export const routes: Routes = [
     path: 'ajustes',
     loadComponent: () => import('./pages/ajustes/ajustes.page').then( m => m.AjustesPage)
   },
+  {
+    path: 'formularios',
+    loadComponent: () => import('./pages/formularios/formularios.page').then( m => m.FormulariosPage)
+  },
 ];

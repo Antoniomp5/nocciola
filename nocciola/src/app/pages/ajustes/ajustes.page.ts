@@ -1,9 +1,19 @@
-// src/app/pages/ajustes/ajustes.page.ts
-
 import { Component, OnInit } from '@angular/core';
-import { SettingsService } from '../../services/settings.service';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonList, IonListHeader, IonItem, IonLabel, IonToggle, IonButtons, IonBackButton } from '@ionic/angular';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonTitle,
+  IonToggle,
+  IonToolbar
+} from '@ionic/angular';
+import { SettingsService } from '../../services/settings.service';
 
 @Component({
   selector: 'app-ajustes',
@@ -11,38 +21,36 @@ import { IonContent, IonHeader, IonTitle, IonToolbar, IonList, IonListHeader, Io
   styleUrls: ['./ajustes.page.scss'],
   standalone: true,
   imports: [
-    IonContent, IonHeader, IonTitle, IonToolbar, 
-    IonButtons, IonBackButton, 
-    IonList, IonListHeader, IonItem, IonLabel, IonToggle, 
-    FormsModule
+    FormsModule,
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonListHeader,
+    IonTitle,
+    IonToggle,
+    IonToolbar
   ]
 })
 export class AjustesPage implements OnInit {
-  
-  modoOscuro: boolean = false; // Valor por defecto
+  modoOscuro = false;
 
-  constructor(private settingsService: SettingsService) { }
+  constructor(private settingsService: SettingsService) {}
 
-  // ¡IMPORTANTE! Añadimos 'async' para poder usar 'await' dentro
-  async ngOnInit() {
-    // Al entrar, cargamos el valor guardado
-    // Si no existe (es la primera vez), el servicio devuelve false.
+  async ngOnInit(): Promise<void> {
     this.modoOscuro = await this.settingsService.get('modo_oscuro');
-    
-    // Aplicamos el tema inmediatamente al entrar por si acaso
     this.aplicarTema(this.modoOscuro);
   }
 
-  // También debe ser async porque settingsService.set devuelve una promesa
-  async cambiarModoOscuro() {
-    // 1. Guardamos el nuevo valor en la base de datos
+  async cambiarModoOscuro(): Promise<void> {
     await this.settingsService.set('modo_oscuro', this.modoOscuro);
-    
-    // 2. Aplicamos el cambio visualmente
     this.aplicarTema(this.modoOscuro);
   }
 
-  aplicarTema(esOscuro: boolean) {
+  private aplicarTema(esOscuro: boolean): void {
     document.body.classList.toggle('dark', esOscuro);
     document.body.classList.toggle('light', !esOscuro);
   }

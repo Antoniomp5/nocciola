@@ -1,0 +1,75 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Nocciola</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="alternarTema()"
+        [attr.aria-label]="modoOscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+        <ion-icon slot="icon-only" [name]="modoOscuro ? 'moon-outline' : 'sunny-outline'"></ion-icon>
+      </ion-button>
+      <ion-button routerLink="/ajustes">
+        <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <main class="formulario-container">
+    <h1>Añade un helado</h1>
+    <p class="formulario-descripcion">
+      Completa los datos para añadir un nuevo sabor a nuestro catálogo
+    </p>
+
+    <form class="formulario-card">
+      <ion-item>
+        <ion-input label="Nombre del helado" label-placement="floating" placeholder="Ej. Helado de vainilla"
+          name="nombre" required></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-textarea label="Descripción" label-placement="floating" placeholder="Describe brevemente el helado"
+          name="descripcion" rows="3"></ion-textarea>
+      </ion-item>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-input label="Sabor" label-placement="floating" placeholder="Ej. Vainilla" name="sabor"></ion-input>
+            </ion-item>
+          </ion-col>
+
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-input label="Precio" label-placement="floating" type="number" min="0" step="0.01" placeholder="0,00"
+                name="precio"></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-item>
+        <ion-input label="Imagen del helado" label-placement="floating" type="url"
+          placeholder="https://ejemplo.com/imagen.jpg" name="imagen"></ion-input>
+      </ion-item>
+
+      <ion-item class="disponibilidad">
+        <ion-label>Disponible</ion-label>
+        <ion-toggle slot="end" name="disponible"></ion-toggle>
+      </ion-item>
+
+      <ion-button expand="block" type="button" class="ion-margin-top">
+        Añadir helado
+      </ion-button>
+    </form>
+  </main>
+</ion-content>
+
+<ion-footer [translucent]="false">
+  <div class="footer-content">
+    <span>
+      &copy; 2026
+      Antonio Hernández Gilabert - DAH - 2º DAW - Curso 26/27
+    </span>
+  </div>
+</ion-footer>
